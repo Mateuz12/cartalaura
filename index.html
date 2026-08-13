@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2D0A31" />
+  <meta name="description" content="Uma carta de amor feita com todo o carinho do mundo, especialmente para você, Dona Encrenca." />
+
+  <title>Para Laura Lima 💜</title>
+
+  <!-- Preconnect para performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       SEÇÃO 1: ENVELOPE VIRTUAL
+  ============================================================ -->
+  <section id="envelope" class="secao-envelope" aria-label="Tela de abertura">
+    <!-- Partículas flutuantes -->
+    <div class="particulas" id="particulas" aria-hidden="true"></div>
+
+    <div class="envelope-container">
+      <div class="envelope" id="envelope-obj" aria-hidden="true">
+        <!-- Aba superior do envelope -->
+        <div class="envelope-aba"></div>
+        <!-- Corpo do envelope -->
+        <div class="envelope-corpo">
+          <div class="envelope-coracao">💜</div>
+        </div>
+        <!-- Carta saindo do envelope (animação) -->
+        <div class="carta-preview" aria-hidden="true">
+          <span class="carta-preview-texto">Para você...</span>
+        </div>
+      </div>
+
+      <div class="envelope-info">
+        <p class="envelope-destinataria" aria-label="Destinatária da carta">Para: Laura Lima</p>
+        <p class="envelope-apelido">a.k.a. Dona Encrenca 💜</p>
+      </div>
+
+      <button
+        class="btn-abrir"
+        id="btn-abrir"
+        aria-label="Abrir a carta de amor"
+        type="button"
+      >
+        <span class="btn-abrir-icone">💌</span>
+        <span class="btn-abrir-texto">Abra com carinho</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CONTEÚDO PRINCIPAL (oculto até o envelope abrir)
+  ============================================================ -->
+  <main id="conteudo-principal" class="conteudo-principal oculto" aria-live="polite">
+
+    <!-- SEÇÃO 2: CONTADOR DE DIAS -->
+    <section id="contador" class="secao secao-contador" aria-label="Contador de tempo juntos">
+      <div class="secao-inner">
+        <p class="secao-subtitulo">Faz exatamente</p>
+        <div class="contador-grid" aria-live="off">
+          <div class="contador-item">
+            <span class="contador-numero" id="cnt-dias">0</span>
+            <span class="contador-label">dias</span>
+          </div>
+          <div class="contador-separador" aria-hidden="true">:</div>
+          <div class="contador-item">
+            <span class="contador-numero" id="cnt-horas">0</span>
+            <span class="contador-label">horas</span>
+          </div>
+          <div class="contador-separador" aria-hidden="true">:</div>
+          <div class="contador-item">
+            <span class="contador-numero" id="cnt-minutos">0</span>
+            <span class="contador-label">minutos</span>
+          </div>
+          <div class="contador-separador" aria-hidden="true">:</div>
+          <div class="contador-item">
+            <span class="contador-numero" id="cnt-segundos">0</span>
+            <span class="contador-label">segundos</span>
+          </div>
+        </div>
+        <p class="contador-frase">que você encrencou minha vida do melhor jeito possível ✨</p>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2.5: CHAT INSTAGRAM ANIMADO -->
+    <section id="chat-instagram" class="secao secao-chat" aria-label="Primeira conversa no Instagram">
+      <div class="secao-inner">
+        <h2 class="secao-titulo reveal">Como Tudo Começou... 💬</h2>
+        <p class="secao-subtitulo reveal">Aquele primeiro "Oi" que mudou tudo</p>
+
+        <div class="ig-card reveal">
+          <!-- Header do Instagram -->
+          <div class="ig-card-header">
+            <img src="assets/photos/laura_header.png" alt="Chat com Laura Lima" class="ig-header-img" />
+          </div>
+
+          <!-- Corpo das Mensagens -->
+          <div class="ig-card-body" id="ig-chat-body">
+            <div class="ig-timestamp">16 DE JUNHO</div>
+            
+            <div class="ig-messages-container" id="ig-messages-container">
+              <!-- Mensagens serão animadas via JS -->
+            </div>
+          </div>
+
+          <!-- Footer do Chat (Barra de Envio) -->
+          <div class="ig-card-footer">
+            <div class="ig-input-bar">
+              <span class="ig-input-icon">📷</span>
+              <span class="ig-input-text">Enviar mensagem...</span>
+              <span class="ig-input-icon-right">🎙️</span>
+              <span class="ig-input-icon-right">🖼️</span>
+            </div>
+          </div>
+
+          <!-- Botão para repetir animação -->
+          <div class="ig-card-action">
+            <button class="ig-replay-btn" id="btn-replay-chat" type="button" aria-label="Reassistir a animação do chat">
+              🔄 Reassistir mensagem
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRASE DE TRANSIÇÃO -->
+    <div class="secao-frase reveal">
+      <div class="secao-inner">
+        <blockquote class="frase-romantica">
+          "Ahh, se eu não tivesse mandado outro «Oi» aquele dia..." ✨
+        </blockquote>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 2.8: STORIES INSTAGRAM (COISAS QUE EU AMO EM VOCÊ) -->
+    <section id="stories" class="secao secao-stories" aria-label="Coisas que eu amo em você">
+      <div class="secao-inner">
+        <h2 class="secao-titulo reveal">Coisas que Eu Amo em Você 💖</h2>
+        <p class="secao-subtitulo reveal">Toque nos lados para passar os stories 📸</p>
+
+        <!-- Card do Instagram Story -->
+        <div class="story-card reveal" id="story-card">
+          <!-- Barras de progresso no topo (8 segmentos) -->
+          <div class="story-progress-bars" id="story-progress-bars">
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+            <div class="story-progress-track"><div class="story-progress-fill"></div></div>
+          </div>
+
+          <!-- Header do Story -->
+          <div class="story-header">
+            <div class="story-user-info">
+              <div class="story-avatar">
+                <img src="assets/photos/laura_header.png" alt="Laura Lima" class="story-avatar-img" />
+              </div>
+              <div class="story-user-details">
+                <span class="story-username">Laura Lima 💜</span>
+                <span class="story-time" id="story-time">1 h</span>
+              </div>
+            </div>
+            <div class="story-header-actions">
+              <button class="story-mute-btn" id="btn-story-mute" type="button" aria-label="Ativar ou desativar som do vídeo">🔇</button>
+              <span class="story-counter" id="story-counter">1/8</span>
+            </div>
+          </div>
+
+          <!-- Conteúdo do Story (Foto ou Vídeo + Gradiente + Legenda) -->
+          <div class="story-content" id="story-content">
+            <div class="story-bg" id="story-bg"></div>
+            <video class="story-video oculto" id="story-video" playsinline muted></video>
+            
+            <div class="story-overlay-text">
+              <span class="story-number-badge" id="story-num">#1</span>
+              <h3 class="story-titulo-item" id="story-titulo-item">Sua tagarelice</h3>
+              <p class="story-subtitulo-item" id="story-subtitulo-item">(amo te observar e te ouvir falar)</p>
+            </div>
+
+            <!-- Áreas de toque invisíveis (esquerda = voltar, direita = avançar) -->
+            <div class="story-touch-left" id="story-touch-left" aria-label="Story anterior"></div>
+            <div class="story-touch-right" id="story-touch-right" aria-label="Próximo story"></div>
+          </div>
+
+          <!-- Footer do Story com reações -->
+          <div class="story-footer">
+            <div class="story-input-box">
+              <span>Responder a Laura...</span>
+            </div>
+            <button class="story-heart-btn" id="btn-story-heart" type="button" aria-label="Enviar coração">
+              ❤️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: CARTA COM FADE-IN -->
+    <section id="carta" class="secao secao-carta" aria-label="Carta de amor">
+      <div class="secao-inner">
+        <div class="carta-papel">
+          <p class="carta-data reveal">16 de junho de 2026</p>
+          <h1 class="carta-titulo reveal">Minha Querida Laura,</h1>
+
+          <!-- Parágrafos da carta — cada um revela ao scroll -->
+          <p class="carta-paragrafo reveal" data-delay="0">
+            <!-- PLACEHOLDER: Cole aqui o primeiro parágrafo da carta -->
+            Existem momentos em que a gente nem percebe que está vivendo algo especial — até olhar para trás e ver o quanto tudo mudou. Você foi um desses momentos. Na verdade, você foi a mudança inteira.
+          </p>
+
+          <p class="carta-paragrafo reveal" data-delay="1">
+            <!-- PLACEHOLDER: Cole aqui o segundo parágrafo -->
+            Desde que você apareceu, as minhas manhãs têm um peso diferente. O tipo de peso que a gente carrega com sorriso, sabe? Aquele que faz tudo parecer um pouco mais leve, porque tem alguém no outro lado.
+          </p>
+
+          <p class="carta-paragrafo reveal" data-delay="2">
+            <!-- PLACEHOLDER: Cole aqui o terceiro parágrafo -->
+            Dona Encrenca — porque sim, você encrencou tudo. Encrencou minha rotina, meu coração, minha lista de prioridades. E eu nunca fui tão grato por um encrenca assim na minha vida.
+          </p>
+
+          <p class="carta-paragrafo reveal" data-delay="3">
+            <!-- PLACEHOLDER: Cole aqui o quarto parágrafo -->
+            Cada dia com você é uma descoberta nova. Cada risada sua é uma memória que eu guardo com muito cuidado. Você é, sem sombra de dúvida, a melhor parte dos meus dias.
+          </p>
+
+          <p class="carta-paragrafo reveal" data-delay="4">
+            <!-- PLACEHOLDER: Cole aqui o quinto parágrafo -->
+            Obrigado por ser exatamente quem você é — com toda a sua energia, seu jeito único, sua forma de ver o mundo. Obrigado por me escolher também.
+          </p>
+
+          <div class="carta-assinatura reveal" data-delay="5">
+            <p class="carta-assinatura-pre">Com todo o amor do mundo,</p>
+            <p class="carta-assinatura-nome">Para sempre seu 💜</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: GALERIA POLAROID -->
+    <section id="galeria" class="secao secao-galeria" aria-label="Galeria de memórias">
+      <div class="secao-inner">
+        <h2 class="secao-titulo reveal">Nossas Memórias</h2>
+        <p class="secao-subtitulo reveal">Cada foto conta uma história 📸</p>
+
+        <div class="galeria-grid">
+
+          <!-- Polaroid 1 -->
+          <article class="polaroid reveal-scale" aria-label="Memória 1">
+            <img src="assets/photos/foto1.jpeg" alt="Nossa memória 1" class="polaroid-foto" />
+            <p class="polaroid-legenda">O primeiro dia 🌸</p>
+          </article>
+
+          <!-- Polaroid 2 -->
+          <article class="polaroid reveal-scale" aria-label="Memória 2">
+            <img src="assets/photos/foto2.jpeg" alt="Nossa memória 2" class="polaroid-foto" />
+            <p class="polaroid-legenda">Noite especial ✨</p>
+          </article>
+
+          <!-- Trecho da carta intercalado -->
+          <div class="galeria-frase reveal" aria-label="Trecho especial">
+            <p class="galeria-frase-texto">"Você é o meu lugar favorito."</p>
+          </div>
+
+          <!-- Polaroid 3 -->
+          <article class="polaroid reveal-scale" aria-label="Memória 3">
+            <img src="assets/photos/foto3.jpeg" alt="Nossa memória 3" class="polaroid-foto" />
+            <p class="polaroid-legenda">Momento lindo 🌺</p>
+          </article>
+
+          <!-- Polaroid 4 -->
+          <article class="polaroid reveal-scale" aria-label="Memória 4">
+            <img src="assets/photos/foto4.jpg" alt="Nossa memória 4" class="polaroid-foto" />
+            <p class="polaroid-legenda">Risadas bobas 🙈</p>
+          </article>
+
+          <!-- Trecho da carta intercalado -->
+          <div class="galeria-frase reveal" aria-label="Trecho especial 2">
+            <p class="galeria-frase-texto">"Com você, todo lugar vira memória."</p>
+          </div>
+
+          <!-- Polaroid 5 -->
+          <article class="polaroid reveal-scale" aria-label="Memória 5">
+            <img src="assets/photos/foto5.jpg" alt="Nossa memória 5" class="polaroid-foto" />
+            <p class="polaroid-legenda">Amor da minha vida 💖</p>
+          </article>
+
+          <!-- Polaroid 6 -->
+          <article class="polaroid reveal-scale" aria-label="Memória 6">
+            <img src="assets/photos/foto6.jpeg" alt="Nossa memória 6" class="polaroid-foto" />
+            <p class="polaroid-legenda">Juntos para sempre 💜</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: PLAYER DE MÚSICA (3 faixas) -->
+    <section id="player" class="secao secao-player" aria-label="Nossas músicas">
+      <div class="secao-inner">
+        <h2 class="secao-titulo reveal">Nossas Músicas 🎵</h2>
+
+        <div class="player-container reveal">
+          <div class="player-disco-wrapper" id="player-disco-wrapper" aria-hidden="true">
+            <div class="player-disco" id="player-disco">
+              <div class="player-disco-centro">💜</div>
+            </div>
+          </div>
+
+          <div class="player-info">
+            <p class="player-titulo" id="player-titulo">Música 1</p>
+            <p class="player-artista" id="player-artista">Artista</p>
+          </div>
+
+          <div class="player-controles">
+            <div class="player-progresso">
+              <div class="player-progresso-barra" id="player-progresso-barra"></div>
+            </div>
+            <div class="player-tempo">
+              <span id="player-tempo-atual">0:00</span>
+              <span id="player-tempo-total">0:00</span>
+            </div>
+          </div>
+
+          <!-- Botões: Anterior | Play/Pause | Próxima -->
+          <div class="player-botoes">
+            <button
+              class="player-btn-nav"
+              id="player-btn-anterior"
+              aria-label="Música anterior"
+              type="button"
+            >
+              <span class="player-nav-icone">⏮</span>
+            </button>
+
+            <button
+              class="player-btn-play"
+              id="player-btn-play"
+              aria-label="Play / Pause da música"
+              type="button"
+            >
+              <span class="player-play-icone" id="player-play-icone">▶</span>
+            </button>
+
+            <button
+              class="player-btn-nav"
+              id="player-btn-proxima"
+              aria-label="Próxima música"
+              type="button"
+            >
+              <span class="player-nav-icone">⏭</span>
+            </button>
+          </div>
+
+          <!-- Indicador de faixa (bolinhas) -->
+          <div class="player-faixas" id="player-faixas" aria-label="Faixa atual">
+            <span class="player-faixa-dot ativa" data-index="0"></span>
+            <span class="player-faixa-dot" data-index="1"></span>
+            <span class="player-faixa-dot" data-index="2"></span>
+          </div>
+        </div>
+
+        <!-- Áudio oculto -->
+        <audio id="audio" preload="none" aria-hidden="true">
+          <source src="" type="audio/mpeg" />
+        </audio>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: EASTER EGG / MENSAGEM FINAL -->
+    <section id="easter-egg" class="secao secao-easter" aria-label="Surpresa especial">
+      <div class="secao-inner">
+        <!-- Confetes/corações caindo (JS injeta) -->
+        <div class="coracao-chuva" id="coracao-chuva" aria-hidden="true"></div>
+
+        <div class="easter-conteudo">
+          <p class="easter-ps reveal">P.S.</p>
+          <p class="easter-mensagem reveal">
+            <!-- PLACEHOLDER: Cole aqui a mensagem surpresa -->
+            Olha com carinho ao seu redor. Tem algo esperando por você com muito amor. 🎁
+          </p>
+          <div class="easter-coracao reveal" aria-hidden="true">💜</div>
+        </div>
+
+        <button
+          class="btn-reiniciar"
+          id="btn-reiniciar"
+          aria-label="Voltar ao início da carta"
+          type="button"
+        >
+          ↑ Ler de novo
+        </button>
+      </div>
+    </section>
+
+  </main><!-- /conteudo-principal -->
+
+  <script src="js/main.js"></script>
+</body>
+</html>
