@@ -1159,6 +1159,143 @@ button {
 }
 
 /* ───────────────────────────────────────
+   10.5 SEÇÃO UNIVERSO (CONEXÃO CÓSMICA)
+─────────────────────────────────────── */
+.secao-universo {
+  position: relative;
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  overflow: hidden;
+  padding: var(--sp-2xl) var(--sp-md);
+  border-top: 1px solid rgba(155, 114, 170, 0.3);
+  border-bottom: 1px solid rgba(155, 114, 170, 0.3);
+}
+
+.universo-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.universo-fg-canvas {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.universo-conteudo {
+  position: relative;
+  z-index: 3;
+  max-width: 860px;
+  margin: 0 auto;
+  text-align: center;
+  pointer-events: none;
+  padding: var(--sp-lg) 0;
+}
+
+.universo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(20, 5, 30, 0.65);
+  border: 1px solid rgba(200, 192, 216, 0.4);
+  color: var(--lavender-light);
+  border-radius: var(--radius-full);
+  padding: 0.55rem 1.6rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.75rem, 2.5vw, 0.88rem);
+  font-weight: 600;
+  letter-spacing: 2px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin-bottom: var(--sp-lg);
+  box-shadow: 0 0 30px rgba(155, 114, 170, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.15);
+  pointer-events: auto;
+}
+
+.universo-badge-icone {
+  font-size: 0.9rem;
+  animation: pulso-brilho 2s infinite ease-in-out;
+}
+
+.universo-frase {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4.5vw, 1.85rem);
+  line-height: 1.85;
+  color: #ffffff;
+  font-style: italic;
+  text-shadow:
+    0 0 20px rgba(255, 255, 255, 0.5),
+    0 0 40px rgba(155, 114, 170, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.95);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1rem, 4vw, 2rem);
+  background: rgba(10, 2, 18, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(200, 192, 216, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 40px rgba(123, 91, 158, 0.25);
+  pointer-events: auto;
+}
+
+.destaque-cosmico {
+  color: #e0b0ff;
+  font-weight: 700;
+  font-style: normal;
+  text-shadow:
+    0 0 15px rgba(224, 176, 255, 0.9),
+    0 0 30px rgba(123, 91, 158, 1);
+  background: linear-gradient(135deg, #ffffff 0%, #e0b0ff 50%, #b388ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline;
+}
+
+.universo-simbolo {
+  margin-top: var(--sp-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  pointer-events: auto;
+}
+
+.universo-atomo-icone {
+  animation: girar-atomo 10s linear infinite;
+  display: inline-block;
+  filter: drop-shadow(0 0 12px rgba(179, 136, 255, 0.8));
+}
+
+.universo-coracao-icone {
+  animation: pulso-coracao-cosmico 2s ease-in-out infinite;
+  display: inline-block;
+  filter: drop-shadow(0 0 15px rgba(212, 165, 201, 0.9));
+}
+
+@keyframes girar-atomo {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes pulso-coracao-cosmico {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(212, 165, 201, 0.8)); }
+  50%      { transform: scale(1.25); filter: drop-shadow(0 0 25px rgba(224, 176, 255, 1)); }
+}
+
+@keyframes pulso-brilho {
+  0%, 100% { opacity: 0.6; transform: scale(0.9); }
+  50%      { opacity: 1; transform: scale(1.2); }
+}
+
+/* ───────────────────────────────────────
    11. GALERIA POLAROID
 ─────────────────────────────────────── */
 .secao-galeria {

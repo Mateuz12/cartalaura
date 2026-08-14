@@ -877,11 +877,262 @@ function iniciarBtnReiniciar() {
 }
 
 // -------------------------------------------------------------
+// 8.5 ANIMAÇÃO DO UNIVERSO - BURACO NEGRO ORIGINKIT (BlackHole)
+// -------------------------------------------------------------
+function iniciarUniversoCanvas() {
+  var canvas = document.getElementById('universo-canvas');
+  var fgCanvas = document.getElementById('universo-fg-canvas');
+  if (!canvas || !fgCanvas) return;
+
+  var ctx = canvas.getContext('2d');
+  var fgCtx = fgCanvas.getContext('2d');
+  if (!ctx || !fgCtx) return;
+
+  var container = canvas.parentElement;
+  if (!container) return;
+
+  // Defaults & Constants da Originkit
+  var showCenter = true;
+  var voidRadius = 45;
+  var voidX = 50; // % em relação ao canvas
+  var voidY = 50; // % em relação ao canvas
+  var particleCount = window.innerWidth < 480 ? 700 : 1200;
+  var particleSize = 1.8; // Partículas com brilho nítido
+  var colors = ["#ffffff", "#e0b0ff", "#b388ff", "#ffd700", "#d4a5c9", "#9b72aa"];
+  var outerRadiusPct = 85; // Disco amplo expandido
+  var tilt = 22;
+  var tiltSideway = 160;
+  var trailRaw = 45;
+  var trailAlpha = Math.max(0.02, 1 - (Math.max(0, trailRaw) / 50) * 0.98); // 0.11 (fading trails)
+  var orbitSpeed = 4.5;
+  var pullSpeedRaw = 0;
+  var pullSpeed = Math.max(0, pullSpeedRaw) / 2;
+  var perspective = 1300;
+  var voidColor = "#000000";
+
+  var width = container.clientWidth || 600;
+  var height = container.clientHeight || 600;
+
+  function getOuterRad(w) {
+    var maxR = w / 2;
+    var pct = Math.max(0, Math.min(100, outerRadiusPct)) / 100;
+    return voidRadius + pct * (maxR - voidRadius);
+  }
+
+  var particles = [];
+
+  function initParticles(w) {
+    var outerRad = getOuterRad(w);
+    var pts = [];
+    for (var i = 0; i < particleCount; i++) {
+      var radius = voidRadius + Math.pow(Math.random(), 2) * (outerRad - voidRadius);
+      pts.push({
+        angle: Math.random() * Math.PI * 2,
+        radius: radius,
+        height: (Math.random() - 0.5) * 16,
+        speedOffset: 0.75 + Math.random() * 0.5,
+        colorIdx: Math.floor(Math.random() * colors.length)
+      });
+    }
+    particles = pts;
+  }
+
+  function resize() {
+    var rect = container.getBoundingClientRect();
+    width = rect.width || container.clientWidth || 600;
+    height = rect.height || container.clientHeight || 600;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+
+    fgCanvas.width = width * dpr;
+    fgCanvas.height = height * dpr;
+    fgCanvas.style.width = width + 'px';
+    fgCanvas.style.height = height + 'px';
+
+    initParticles(width);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  var lastTime = performance.now();
+
+  function draw(now) {
+    var dt = Math.min((now - lastTime) / 16.667, 3);
+    lastTime = now;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.globalAlpha = 1.0;
+    fgCtx.globalAlpha = 1.0;
+
+    // Fade do rastro do canvas principal
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0, 0, 0, ' + trailAlpha + ')';
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Fade do rastro do canvas frontal
+    fgCtx.globalCompositeOperation = 'destination-out';
+    fgCtx.fillStyle = 'rgba(0, 0, 0, ' + trailAlpha + ')';
+    fgCtx.fillRect(0, 0, width, height);
+    fgCtx.globalCompositeOperation = 'source-over';
+
+    var outerRad = getOuterRad(width);
+    var voidCx = (voidX / 100) * width;
+    var voidCy = (voidY / 100) * height;
+
+    var tiltRad = (tilt * Math.PI) / 180;
+    var tiltSidewayRad = (tiltSideway * Math.PI) / 180;
+
+    var backgroundParticles = [];
+    var foregroundParticles = [];
+
+    for (var i = 0; i < particles.length; i++) {
+      var pt = particles[i];
+
+      var speedFactor = Math.sqrt(voidRadius / Math.max(pt.radius, 10));
+      var localOrbitSpeed = orbitSpeed * speedFactor * pt.speedOffset;
+      var localPullSpeed = pullSpeed * speedFactor * pt.speedOffset;
+
+      pt.angle += localOrbitSpeed * 0.012 * dt;
+      pt.radius -= localPullSpeed * dt;
+
+      if (pt.radius < voidRadius) {
+        pt.radius = voidRadius + 0.7 * (outerRad - voidRadius) + Math.random() * 0.3 * (outerRad - voidRadius);
+        pt.angle = Math.random() * Math.PI * 2;
+        pt.height = (Math.random() - 0.5) * 16;
+        continue;
+      }
+
+      var cosA = Math.cos(pt.angle);
+      var sinA = Math.sin(pt.angle);
+
+      var x_base = pt.radius * cosA;
+      var y_base = pt.height;
+      var z_base = pt.radius * sinA;
+
+      var x1 = x_base;
+      var y1 = y_base * Math.cos(tiltRad) + z_base * Math.sin(tiltRad);
+      var z1 = -y_base * Math.sin(tiltRad) + z_base * Math.cos(tiltRad);
+
+      var x3d = x1 * Math.cos(tiltSidewayRad) - y1 * Math.sin(tiltSidewayRad);
+      var y3d = x1 * Math.sin(tiltSidewayRad) + y1 * Math.cos(tiltSidewayRad);
+      var z3d = z1;
+
+      var scale = perspective / (perspective + z3d);
+      var px = voidCx + x3d * scale;
+      var py = voidCy + y3d * scale;
+
+      if (px < -30 || px > width + 30 || py < -30 || py > height + 30) continue;
+
+      var pSize = Math.max(0.3, particleSize * scale);
+      var alpha = Math.max(0.35, 1 - ((z3d + outerRad) / (2 * outerRad)) * 0.45);
+      var color = colors[pt.colorIdx % colors.length];
+
+      var projectedPt = {
+        x: px,
+        y: py,
+        size: pSize,
+        alpha: alpha,
+        z: z3d,
+        color: color
+      };
+
+      if (z3d >= 0) {
+        backgroundParticles.push(projectedPt);
+      } else {
+        foregroundParticles.push(projectedPt);
+      }
+    }
+
+    backgroundParticles.sort(function (a, b) { return b.z - a.z; });
+    foregroundParticles.sort(function (a, b) { return b.z - a.z; });
+
+    // Step A: Partículas de Fundo
+    for (var a = 0; a < backgroundParticles.length; a++) {
+      var bp = backgroundParticles[a];
+      ctx.globalAlpha = bp.alpha;
+      ctx.fillStyle = bp.color;
+      ctx.beginPath();
+      ctx.arc(bp.x, bp.y, bp.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // Step B: Esfera 3D do Buraco Negro (Event Horizon)
+    if (showCenter) {
+      var sphereGrad = ctx.createRadialGradient(
+        voidCx - voidRadius * 0.25,
+        voidCy - voidRadius * 0.3,
+        voidRadius * 0.05,
+        voidCx,
+        voidCy,
+        voidRadius
+      );
+      sphereGrad.addColorStop(0, 'rgba(8, 8, 8, 1)');
+      sphereGrad.addColorStop(0.65, 'rgba(0, 0, 0, 1)');
+      sphereGrad.addColorStop(0.92, 'rgba(18, 18, 18, 1)');
+      sphereGrad.addColorStop(1, 'rgba(18, 18, 18, 0.9)');
+
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = sphereGrad;
+      ctx.beginPath();
+      ctx.arc(voidCx, voidCy, voidRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rim light (Borda luminosa)
+      var rimGrad = ctx.createRadialGradient(
+        voidCx,
+        voidCy,
+        voidRadius * 0.88,
+        voidCx,
+        voidCy,
+        voidRadius * 1.02
+      );
+      rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      rimGrad.addColorStop(0.6, 'rgba(180, 180, 200, 0.06)');
+      rimGrad.addColorStop(0.85, 'rgba(180, 180, 200, 0.12)');
+      rimGrad.addColorStop(1, 'rgba(180, 180, 200, 0)');
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(voidCx, voidCy, voidRadius * 1.02, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Step C: Partículas em Primeiro Plano
+    for (var c = 0; c < foregroundParticles.length; c++) {
+      var fp = foregroundParticles[c];
+      fgCtx.globalAlpha = fp.alpha;
+      fgCtx.fillStyle = fp.color;
+      fgCtx.beginPath();
+      fgCtx.arc(fp.x, fp.y, fp.size, 0, Math.PI * 2);
+      fgCtx.fill();
+    }
+    fgCtx.globalAlpha = 1.0;
+
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+// -------------------------------------------------------------
 // 9. INICIALIZACAO GERAL
 // -------------------------------------------------------------
 function init() {
   iniciarParticulas();
   iniciarEnvelope();
+  iniciarUniversoCanvas();
   iniciarBtnReiniciar();
 
   console.log(
