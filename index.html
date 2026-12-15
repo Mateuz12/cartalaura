@@ -25,42 +25,75 @@
 <body>
 
   <!-- ============================================================
-       SEÇÃO 1: ENVELOPE VIRTUAL
+       SEÇÃO 1: CARTA DE DESPEDIDA / DIÁRIO DIGITAL
   ============================================================ -->
-  <section id="envelope" class="secao-envelope" aria-label="Tela de abertura">
-    <!-- Partículas flutuantes -->
-    <div class="particulas" id="particulas" aria-hidden="true"></div>
+  <section id="abertura" class="secao-abertura" aria-label="Carta de despedida">
+    <div class="abertura-brilho" aria-hidden="true"></div>
 
-    <div class="envelope-container">
-      <div class="envelope" id="envelope-obj" aria-hidden="true">
-        <!-- Aba superior do envelope -->
-        <div class="envelope-aba"></div>
-        <!-- Corpo do envelope -->
-        <div class="envelope-corpo">
-          <div class="envelope-coracao">💜</div>
+    <article class="abertura-container">
+      <header class="abertura-cabecalho">
+        <h1 class="abertura-titulo">Então perder o amor da vida é assim...</h1>
+        <p class="abertura-subtitulo">Confesso que essa sensação é nova para mim.</p>
+      </header>
+
+      <div class="abertura-corpo">
+        <p class="abertura-paragrafo">
+          Muita gente pode olhar para essa afirmação de que ela é o “Amor da minha vida” e questionar, e com razão.
+          Existem outras pessoas no mundo, pode ser que, no futuro, tanto eu, quanto ela, encontre um outro amor, uma
+          outra pessoa, e construa toda a história que eu e ela sonhamos um dia, sem a presença um do outro.
+        </p>
+
+        <div class="abertura-perguntas">
+          <p class="abertura-pergunta">
+            Mas quem foi que despertou em mim a necessidade de olhar para dentro de mim mesmo? Perceber meus traumas,
+            meus medos, aprender que precisava amar de uma forma mais saudável e leve?
+          </p>
+          <p class="abertura-pergunta">
+            Quem foi que me fez ter o sonho de casar e construir uma família?
+          </p>
+          <p class="abertura-pergunta">
+            Quem foi que me fez enxergar a beleza e o sentimento de aconchego que as manhãs de domingo indo à missa, e
+            de tarde ir passear no parque ver nossa pequena Heleninha correr e rolar na grama?
+          </p>
+          <p class="abertura-pergunta">
+            Quem foi que me fez enxergar uma vida a dois, pela primeira vez na vida?
+          </p>
+          <p class="abertura-pergunta">
+            Quem foi que me reaproximou de Deus?
+          </p>
+          <p class="abertura-pergunta">
+            Que me fez pela primeira vez ter vontade de procurar ele?
+          </p>
         </div>
-        <!-- Carta saindo do envelope (animação) -->
-        <div class="carta-preview" aria-hidden="true">
-          <span class="carta-preview-texto">Para você...</span>
+
+        <div class="abertura-resposta">
+          <p class="abertura-destaque">Foi ela.</p>
+          <p class="abertura-paragrafo abertura-paragrafo-centro">
+            Ela que me ensinou o que é o amor de verdade.
+          </p>
         </div>
+
+        <p class="abertura-paragrafo">
+          Então se eu tiver uma vida com outra pessoa, se eu hoje vejo beleza em ter uma família, vai ser sempre por
+          causa dela.
+        </p>
+
+        <p class="abertura-fechamento">Ela é o amor da minha vida.</p>
       </div>
 
-      <div class="envelope-info">
-        <p class="envelope-destinataria" aria-label="Destinatária da carta">Para: Laura Lima</p>
-        <p class="envelope-apelido">a.k.a. Dona Encrenca 💜</p>
-      </div>
-
-      <button class="btn-abrir" id="btn-abrir" aria-label="Abrir a carta de amor" type="button">
-        <span class="btn-abrir-icone">💌</span>
-        <span class="btn-abrir-texto">Abra com carinho</span>
-      </button>
-    </div>
+      <footer class="abertura-rodape">
+        <button class="btn-continuar" id="btn-continuar" type="button" aria-label="Continuar para as memórias">
+          <span>Continuar para as memórias</span>
+          <span class="btn-continuar-seta" aria-hidden="true">↓</span>
+        </button>
+      </footer>
+    </article>
   </section>
 
   <!-- ============================================================
-       CONTEÚDO PRINCIPAL (oculto até o envelope abrir)
+       CONTEÚDO PRINCIPAL
   ============================================================ -->
-  <main id="conteudo-principal" class="conteudo-principal oculto" aria-live="polite">
+  <main id="conteudo-principal" class="conteudo-principal" aria-live="polite">
 
     <!-- SEÇÃO 2: CONTADOR DE DIAS -->
     <section id="contador" class="secao secao-contador" aria-label="Contador de tempo juntos">

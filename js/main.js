@@ -115,37 +115,7 @@ const CONFIG = {
 };
 
 // -------------------------------------------------------------
-// 1. PARTICULAS FLUTUANTES (envelope)
-// -------------------------------------------------------------
-function iniciarParticulas() {
-  const container = document.getElementById('particulas');
-  if (!container) return;
-
-  const emojis = ['\uD83D\uDC9C', '\u2728', '\uD83C\uDF38', '\uD83D\uDCAB', '\u2B50', '\uD83C\uDF19'];
-  const total = window.innerWidth < 400 ? 8 : 14;
-
-  for (let i = 0; i < total; i++) {
-    const el = document.createElement('span');
-    el.classList.add('particula');
-    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-
-    const left = Math.random() * 100;
-    const duracao = 6 + Math.random() * 8;
-    const delay = -(Math.random() * duracao);
-    const tamanho = 0.8 + Math.random() * 0.8;
-
-    el.style.cssText =
-      'left: ' + left + '%;' +
-      'font-size: ' + tamanho + 'em;' +
-      'animation-duration: ' + duracao + 's;' +
-      'animation-delay: ' + delay + 's;';
-
-    container.appendChild(el);
-  }
-}
-
-// -------------------------------------------------------------
-// 2. DESBLOQUEIO DE AUDIO (iOS Safari workaround)
+// 1. DESBLOQUEIO DE AUDIO (iOS Safari workaround)
 // -------------------------------------------------------------
 let audioContext = null;
 let audioDesbloqueado = false;
@@ -177,49 +147,18 @@ async function desbloquearAudio() {
 }
 
 // -------------------------------------------------------------
-// 3. ENVELOPE - ABERTURA E TRANSICAO
+// 3. ABERTURA - NAVEGACAO SUAVE PARA AS MEMORIAS
 // -------------------------------------------------------------
-function iniciarEnvelope() {
-  const btnAbrir = document.getElementById('btn-abrir');
-  const envelopeObj = document.getElementById('envelope-obj');
-  const secaoEnv = document.querySelector('.secao-envelope');
+function iniciarAbertura() {
+  const btnContinuar = document.getElementById('btn-continuar');
   const conteudo = document.getElementById('conteudo-principal');
 
-  if (!btnAbrir || !envelopeObj || !conteudo) return;
+  if (!btnContinuar || !conteudo) return;
 
-  async function abrirEnvelope() {
-    await desbloquearAudio();
-    iniciarPlayer();
-
-    envelopeObj.classList.add('aberto');
-    btnAbrir.style.pointerEvents = 'none';
-    btnAbrir.style.opacity = '0';
-    btnAbrir.style.transition = 'opacity 0.4s ease';
-
-    setTimeout(function () {
-      if (secaoEnv) {
-        secaoEnv.style.transition = 'opacity 0.8s ease';
-        secaoEnv.style.opacity = '0';
-      }
-    }, 800);
-
-    setTimeout(function () {
-      if (secaoEnv) secaoEnv.style.display = 'none';
-
-      conteudo.classList.remove('oculto');
-      void conteudo.offsetHeight;
-      conteudo.classList.add('visivel-principal');
-
-      iniciarContador();
-      iniciarRevealObserver();
-      iniciarChatInstagram();
-      iniciarStories();
-      iniciarChuvaDeChuva(false);
-    }, 1400);
-  }
-
-  btnAbrir.addEventListener('click', abrirEnvelope, { once: true });
-  btnAbrir.addEventListener('touchstart', abrirEnvelope, { once: true, passive: true });
+  btnContinuar.addEventListener('click', function () {
+    desbloquearAudio();
+    conteudo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 // -------------------------------------------------------------
@@ -823,8 +762,8 @@ function iniciarPlayer() {
     }, { passive: true });
   }
 
-  // Carrega a primeira faixa e toca automaticamente ao abrir
-  carregarFaixa(0, true);
+  // Carrega a primeira faixa pronta para tocar quando o usuario der play
+  carregarFaixa(0, false);
 }
 
 // -------------------------------------------------------------
@@ -1130,8 +1069,12 @@ function iniciarUniversoCanvas() {
 // 9. INICIALIZACAO GERAL
 // -------------------------------------------------------------
 function init() {
-  iniciarParticulas();
-  iniciarEnvelope();
+  iniciarAbertura();
+  iniciarContador();
+  iniciarRevealObserver();
+  iniciarChatInstagram();
+  iniciarStories();
+  iniciarPlayer();
   iniciarUniversoCanvas();
   iniciarBtnReiniciar();
 
