@@ -257,6 +257,30 @@ button {
   border-bottom: 1px solid rgba(200, 192, 216, 0.16);
 }
 
+.abertura-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: clamp(1rem, 3vw, 1.4rem);
+}
+
+.abertura-dia {
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--soft-purple);
+}
+
+.abertura-data {
+  font-family: var(--font-body);
+  font-size: clamp(0.85rem, 2.4vw, 0.95rem);
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: var(--silver);
+  opacity: 0.85;
+}
+
 .abertura-titulo {
   font-family: var(--font-display);
   font-size: clamp(1.65rem, 6vw, 2.45rem);
