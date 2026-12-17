@@ -32,9 +32,15 @@
 
     <article class="abertura-container">
       <header class="abertura-cabecalho">
-        <div class="abertura-meta">
-          <span class="abertura-dia">Dia 1</span>
-          <time class="abertura-data" datetime="2026-12-15">15/12/2026</time>
+        <div class="abertura-topo">
+          <div class="abertura-meta">
+            <span class="abertura-dia">Dia 1</span>
+            <time class="abertura-data" datetime="2026-12-15">15/12/2026</time>
+          </div>
+          <nav class="diario-nav" aria-label="Navegação do diário">
+            <button class="diario-nav-btn ativo" type="button" data-target="abertura" aria-current="page">Dia 1</button>
+            <button class="diario-nav-btn" type="button" data-target="diario-dia-2">Dia 2</button>
+          </nav>
         </div>
         <h1 class="abertura-titulo">Então perder o amor da vida é assim...</h1>
         <p class="abertura-subtitulo">Confesso que essa sensação é nova para mim.</p>
@@ -86,12 +92,100 @@
       </div>
 
       <footer class="abertura-rodape">
+        <button class="btn-continuar" id="btn-ir-dia-2" type="button" aria-label="Ir para o Dia 2 do diário">
+          <span>Ir para o Dia 2</span>
+          <span class="btn-continuar-seta" aria-hidden="true">↓</span>
+        </button>
+      </footer>
+    </article>
+  </section>
+
+  <!-- ============================================================
+       SEÇÃO 1.2: DIÁRIO DIGITAL — DIA 2
+  ============================================================ -->
+  <section id="diario-dia-2" class="secao-abertura secao-diario-dia" aria-label="Diário - Dia 2">
+    <div class="abertura-brilho" aria-hidden="true"></div>
+
+    <article class="abertura-container">
+      <header class="abertura-cabecalho">
+        <div class="abertura-topo">
+          <div class="abertura-meta">
+            <span class="abertura-dia">Dia 2</span>
+            <time class="abertura-data" datetime="2026-12-16">16/12/2026</time>
+          </div>
+          <nav class="diario-nav" aria-label="Navegação do diário">
+            <button class="diario-nav-btn" type="button" data-target="abertura">Dia 1</button>
+            <button class="diario-nav-btn ativo" type="button" data-target="diario-dia-2" aria-current="page">Dia 2</button>
+          </nav>
+        </div>
+
+        <div class="diario-musica" id="diario-musica-dia-2">
+          <button class="diario-musica-btn" id="btn-musica-dia-2" type="button" aria-label="Tocar ou pausar Penumbra">
+            <span class="diario-musica-icone" id="icone-musica-dia-2">▶</span>
+          </button>
+          <div class="diario-musica-info">
+            <span class="diario-musica-titulo">Penumbra — Djonga</span>
+            <span class="diario-musica-status" id="status-musica-dia-2">A partir de 1:20</span>
+          </div>
+          <div class="diario-musica-ondas" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="abertura-corpo">
+        <p class="abertura-paragrafo">
+          Djonga poderia ter apenas dito que "a gente era um casal incrível, sonhou alto demais, mas quando você
+          precisou de espaço eu agi na emoção e a gente se desencontrou", mas preferiu dizer:
+        </p>
+
+        <blockquote class="diario-verso">
+          “Cê disse que queria espaço, eu te dei uma mansão<br />
+          Acho que eu entendi errado, agi na emoção<br />
+          Eu te pedi: Me dá mão, será que tu levou a mal?<br />
+          Demos um salto tão alto que eu acho que foi mortal<br />
+          A gente era um casal, um casal sensacional<br />
+          Cê era minha senhorita, linda, e eu nem sou Cabal<br />
+          Descobri sua geografia que nem Pedro Cabral<br />
+          Nós tava sintonizado, mas mudei de canal”
+        </blockquote>
+
+        <div class="diario-reflexao">
+          <p class="abertura-paragrafo">
+            Eu queria tanto te fazer bem e voltar a ser quem éramos, que acabei me perdendo tentando nos salvar. Por
+            tanto medo de te perder, eu te perdi.
+          </p>
+          <p class="abertura-paragrafo">
+            Por tanta vontade de me moldar para não te fazer mal, me perdi de mim mesmo.
+          </p>
+          <p class="abertura-paragrafo">
+            E me perdi também na pessoa que você se apaixonou.
+          </p>
+          <p class="abertura-paragrafo">
+            Eu era seu porto seguro, e acabei me tornando mais um problema para você administrar.
+          </p>
+        </div>
+
+        <p class="abertura-paragrafo diario-pausa">
+          Você nunca me fez mal, o que me fazia mal era te ver triste e para baixo.
+        </p>
+
+        <p class="abertura-fechamento">Por tanto medo de te perder, eu te perdi.</p>
+      </div>
+
+      <footer class="abertura-rodape">
         <button class="btn-continuar" id="btn-continuar" type="button" aria-label="Continuar para as memórias">
           <span>Continuar para as memórias</span>
           <span class="btn-continuar-seta" aria-hidden="true">↓</span>
         </button>
       </footer>
     </article>
+
+    <audio id="audio-diario-dia-2" preload="auto" aria-hidden="true">
+      <source
+        src="assets/music/djonga-penumbra-feat-sarah-guedes-rapaz-do-dread-clipe-oficial-128-ytshorts.savetube.me.mp3"
+        type="audio/mpeg" />
+    </audio>
   </section>
 
   <!-- ============================================================

@@ -147,18 +147,247 @@ async function desbloquearAudio() {
 }
 
 // -------------------------------------------------------------
-// 3. ABERTURA - NAVEGACAO SUAVE PARA AS MEMORIAS
+// 3. ABERTURA E DIARIO DIGITAL (navegacao + trilha do Dia 2)
 // -------------------------------------------------------------
+const DIA2_INICIO_SEGUNDOS = 80; // 1:20
+let pausarMusicaDia2Global = null;
+
 function iniciarAbertura() {
+  const btnIrDia2 = document.getElementById('btn-ir-dia-2');
   const btnContinuar = document.getElementById('btn-continuar');
+  const secaoDia2 = document.getElementById('diario-dia-2');
   const conteudo = document.getElementById('conteudo-principal');
+  const navBotoes = document.querySelectorAll('.diario-nav-btn[data-target]');
 
-  if (!btnContinuar || !conteudo) return;
+  const audioDia2 = document.getElementById('audio-diario-dia-2');
+  const cardMusicaDia2 = document.getElementById('diario-musica-dia-2');
+  const btnMusicaDia2 = document.getElementById('btn-musica-dia-2');
+  const iconeMusicaDia2 = document.getElementById('icone-musica-dia-2');
+  const statusMusicaDia2 = document.getElementById('status-musica-dia-2');
+  const audioPrincipal = document.getElementById('audio');
 
-  btnContinuar.addEventListener('click', function () {
+  let dia2Visivel = false;
+  let dia2PausadoManualmente = false;
+  let dia2JaIniciou = false;
+  let aguardandoGesto = false;
+  let fadeTimer = null;
+
+  function limparFade() {
+    if (fadeTimer) {
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+  }
+
+  function atualizarVisualMusicaDia2(tocando, mensagem) {
+    if (cardMusicaDia2) {
+      cardMusicaDia2.classList.toggle('tocando', tocando);
+    }
+    if (iconeMusicaDia2) {
+      iconeMusicaDia2.textContent = tocando ? '\u23F8' : '\u25B6';
+    }
+    if (statusMusicaDia2 && mensagem) {
+      statusMusicaDia2.textContent = mensagem;
+    }
+  }
+
+  function fadeVolume(el, alvo, duracaoMs, aoFinal) {
+    limparFade();
+    const passos = 20;
+    const intervalo = duracaoMs / passos;
+    const inicial = el.volume;
+    const delta = (alvo - inicial) / passos;
+    let contador = 0;
+
+    fadeTimer = setInterval(function () {
+      contador++;
+      if (contador >= passos) {
+        el.volume = Math.max(0, Math.min(1, alvo));
+        limparFade();
+        if (aoFinal) aoFinal();
+      } else {
+        el.volume = Math.max(0, Math.min(1, inicial + delta * contador));
+      }
+    }, intervalo);
+  }
+
+  function pausarMusicaDia2(comFade) {
+    if (!audioDia2) return;
+    limparFade();
+
+    if (audioDia2.paused) {
+      atualizarVisualMusicaDia2(false, dia2PausadoManualmente ? 'Pausada' : 'A partir de 1:20');
+      return;
+    }
+
+    if (comFade) {
+      fadeVolume(audioDia2, 0, 550, function () {
+        audioDia2.pause();
+        atualizarVisualMusicaDia2(false, dia2PausadoManualmente ? 'Pausada' : 'A partir de 1:20');
+      });
+    } else {
+      audioDia2.pause();
+      audioDia2.volume = 0;
+      atualizarVisualMusicaDia2(false, dia2PausadoManualmente ? 'Pausada' : 'A partir de 1:20');
+    }
+  }
+
+  pausarMusicaDia2Global = pausarMusicaDia2;
+
+  function aplicarInicioEm120EIniciarFade() {
+    if (!audioDia2) return;
+    try {
+      if (!dia2JaIniciou || audioDia2.currentTime < DIA2_INICIO_SEGUNDOS || audioDia2.ended) {
+        audioDia2.currentTime = DIA2_INICIO_SEGUNDOS;
+      }
+    } catch (e) {
+      // Ignora se ainda nao estiver pronto para seek
+    }
+    dia2JaIniciou = true;
+    fadeVolume(audioDia2, 0.85, 900);
+  }
+
+  function registrarFallbackDeGesto() {
+    if (aguardandoGesto) return;
+    aguardandoGesto = true;
+
+    function aoInteragir(e) {
+      aguardandoGesto = false;
+      window.removeEventListener('pointerdown', aoInteragir);
+      window.removeEventListener('keydown', aoInteragir);
+      if (btnMusicaDia2 && e && e.target && btnMusicaDia2.contains(e.target)) {
+        return;
+      }
+      if (dia2Visivel && !dia2PausadoManualmente && audioDia2.paused) {
+        tocarMusicaDia2(false);
+      }
+    }
+
+    window.addEventListener('pointerdown', aoInteragir, { once: true });
+    window.addEventListener('keydown', aoInteragir, { once: true });
+  }
+
+  function tocarMusicaDia2(forcarInicio120) {
+    if (!audioDia2) return;
+
+    // Pausa o player principal para nao sobrepor musicas
+    if (audioPrincipal && !audioPrincipal.paused) {
+      audioPrincipal.pause();
+    }
+
+    if (forcarInicio120) {
+      dia2JaIniciou = false;
+      dia2PausadoManualmente = false;
+    }
+
+    const precisaSeek = !dia2JaIniciou || audioDia2.currentTime < DIA2_INICIO_SEGUNDOS || audioDia2.ended;
+
+    // Mantem volume zerado antes de posicionar em 1:20 para nunca vazar o segundo 0:00
+    limparFade();
+    audioDia2.volume = 0;
+
+    if (precisaSeek && audioDia2.readyState >= 1) {
+      try {
+        audioDia2.currentTime = DIA2_INICIO_SEGUNDOS;
+      } catch (e) {
+        // fallback no loadedmetadata abaixo
+      }
+    }
+
+    const promessaPlay = audioDia2.play();
+    if (promessaPlay && typeof promessaPlay.then === 'function') {
+      promessaPlay.then(function () {
+        atualizarVisualMusicaDia2(true, 'Tocando');
+        if (audioDia2.readyState >= 1) {
+          aplicarInicioEm120EIniciarFade();
+        } else {
+          audioDia2.addEventListener('loadedmetadata', function aoCarregar() {
+            audioDia2.removeEventListener('loadedmetadata', aoCarregar);
+            if (!audioDia2.paused) {
+              aplicarInicioEm120EIniciarFade();
+            }
+          });
+        }
+      }).catch(function () {
+        atualizarVisualMusicaDia2(false, 'Toque para ouvir (1:20)');
+        registrarFallbackDeGesto();
+      });
+    }
+  }
+
+  if (audioDia2) {
+    audioDia2.addEventListener('ended', function () {
+      dia2JaIniciou = false;
+      atualizarVisualMusicaDia2(false, 'Ouvir novamente (1:20)');
+    });
+  }
+
+  if (btnMusicaDia2 && audioDia2) {
+    btnMusicaDia2.addEventListener('click', function () {
+      desbloquearAudio();
+      if (audioDia2.paused) {
+        dia2PausadoManualmente = false;
+        tocarMusicaDia2(false);
+      } else {
+        dia2PausadoManualmente = true;
+        pausarMusicaDia2(false);
+      }
+    });
+  }
+
+  if (secaoDia2 && audioDia2) {
+    const obsDia2 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          dia2Visivel = true;
+          if (!dia2PausadoManualmente && audioDia2.paused) {
+            tocarMusicaDia2(false);
+          }
+        } else {
+          dia2Visivel = false;
+          pausarMusicaDia2(true);
+        }
+      });
+    }, { threshold: 0.25 });
+
+    obsDia2.observe(secaoDia2);
+  }
+
+  function irParaSecao(targetId) {
+    const alvo = document.getElementById(targetId);
+    if (!alvo) return;
     desbloquearAudio();
-    conteudo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    if (targetId === 'diario-dia-2') {
+      dia2PausadoManualmente = false;
+      tocarMusicaDia2(!dia2JaIniciou);
+    } else {
+      pausarMusicaDia2(true);
+    }
+
+    alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (btnIrDia2) {
+    btnIrDia2.addEventListener('click', function () {
+      irParaSecao('diario-dia-2');
+    });
+  }
+
+  navBotoes.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const targetId = btn.dataset.target;
+      if (targetId) irParaSecao(targetId);
+    });
   });
+
+  if (btnContinuar && conteudo) {
+    btnContinuar.addEventListener('click', function () {
+      desbloquearAudio();
+      pausarMusicaDia2(true);
+      conteudo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 }
 
 // -------------------------------------------------------------
@@ -722,7 +951,12 @@ function iniciarPlayer() {
     });
   }
 
-  audio.addEventListener('play', atualizarEstadoVisual);
+  audio.addEventListener('play', function () {
+    if (typeof pausarMusicaDia2Global === 'function') {
+      pausarMusicaDia2Global(false);
+    }
+    atualizarEstadoVisual();
+  });
   audio.addEventListener('pause', atualizarEstadoVisual);
 
   // Quando a musica termina, avanca para a proxima
