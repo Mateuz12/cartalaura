@@ -147,7 +147,7 @@ async function desbloquearAudio() {
 }
 
 // -------------------------------------------------------------
-// 3. ABERTURA E DIARIO DIGITAL (navegacao + trilha do Dia 2)
+// 3. ABERTURA E DIARIO DIGITAL (navegacao + trilha automatica do Dia 2)
 // -------------------------------------------------------------
 const DIA2_INICIO_SEGUNDOS = 80; // 1:20
 let pausarMusicaDia2Global = null;
@@ -160,34 +160,20 @@ function iniciarAbertura() {
   const navBotoes = document.querySelectorAll('.diario-nav-btn[data-target]');
 
   const audioDia2 = document.getElementById('audio-diario-dia-2');
-  const cardMusicaDia2 = document.getElementById('diario-musica-dia-2');
-  const btnMusicaDia2 = document.getElementById('btn-musica-dia-2');
-  const iconeMusicaDia2 = document.getElementById('icone-musica-dia-2');
-  const statusMusicaDia2 = document.getElementById('status-musica-dia-2');
   const audioPrincipal = document.getElementById('audio');
 
   let dia2Visivel = false;
-  let dia2PausadoManualmente = false;
+  let dia2AudioLiberado = false;
   let dia2JaIniciou = false;
-  let aguardandoGesto = false;
+  let navegandoParaDia2 = false;
+  let navegandoTimer = null;
   let fadeTimer = null;
+  let aguardandoGesto = false;
 
   function limparFade() {
     if (fadeTimer) {
       clearInterval(fadeTimer);
       fadeTimer = null;
-    }
-  }
-
-  function atualizarVisualMusicaDia2(tocando, mensagem) {
-    if (cardMusicaDia2) {
-      cardMusicaDia2.classList.toggle('tocando', tocando);
-    }
-    if (iconeMusicaDia2) {
-      iconeMusicaDia2.textContent = tocando ? '\u23F8' : '\u25B6';
-    }
-    if (statusMusicaDia2 && mensagem) {
-      statusMusicaDia2.textContent = mensagem;
     }
   }
 
@@ -216,25 +202,23 @@ function iniciarAbertura() {
     limparFade();
 
     if (audioDia2.paused) {
-      atualizarVisualMusicaDia2(false, dia2PausadoManualmente ? 'Pausada' : 'A partir de 1:20');
+      audioDia2.volume = 0;
       return;
     }
 
     if (comFade) {
       fadeVolume(audioDia2, 0, 550, function () {
         audioDia2.pause();
-        atualizarVisualMusicaDia2(false, dia2PausadoManualmente ? 'Pausada' : 'A partir de 1:20');
       });
     } else {
       audioDia2.pause();
       audioDia2.volume = 0;
-      atualizarVisualMusicaDia2(false, dia2PausadoManualmente ? 'Pausada' : 'A partir de 1:20');
     }
   }
 
   pausarMusicaDia2Global = pausarMusicaDia2;
 
-  function aplicarInicioEm120EIniciarFade() {
+  function posicionarEm120EFazerFade() {
     if (!audioDia2) return;
     try {
       if (!dia2JaIniciou || audioDia2.currentTime < DIA2_INICIO_SEGUNDOS || audioDia2.ended) {
@@ -244,46 +228,47 @@ function iniciarAbertura() {
       // Ignora se ainda nao estiver pronto para seek
     }
     dia2JaIniciou = true;
+    audioDia2.muted = false;
     fadeVolume(audioDia2, 0.85, 900);
   }
 
-  function registrarFallbackDeGesto() {
+  function registrarDesbloqueioAoTocar() {
     if (aguardandoGesto) return;
     aguardandoGesto = true;
 
-    function aoInteragir(e) {
+    function aoInteragir() {
       aguardandoGesto = false;
       window.removeEventListener('pointerdown', aoInteragir);
+      window.removeEventListener('touchend', aoInteragir);
+      window.removeEventListener('click', aoInteragir);
       window.removeEventListener('keydown', aoInteragir);
-      if (btnMusicaDia2 && e && e.target && btnMusicaDia2.contains(e.target)) {
-        return;
-      }
-      if (dia2Visivel && !dia2PausadoManualmente && audioDia2.paused) {
+
+      if (dia2Visivel && audioDia2 && audioDia2.paused) {
         tocarMusicaDia2(false);
       }
     }
 
-    window.addEventListener('pointerdown', aoInteragir, { once: true });
+    window.addEventListener('pointerdown', aoInteragir, { once: true, passive: true });
+    window.addEventListener('touchend', aoInteragir, { once: true, passive: true });
+    window.addEventListener('click', aoInteragir, { once: true });
     window.addEventListener('keydown', aoInteragir, { once: true });
   }
 
   function tocarMusicaDia2(forcarInicio120) {
     if (!audioDia2) return;
 
-    // Pausa o player principal para nao sobrepor musicas
     if (audioPrincipal && !audioPrincipal.paused) {
       audioPrincipal.pause();
     }
 
     if (forcarInicio120) {
       dia2JaIniciou = false;
-      dia2PausadoManualmente = false;
     }
 
     const precisaSeek = !dia2JaIniciou || audioDia2.currentTime < DIA2_INICIO_SEGUNDOS || audioDia2.ended;
 
-    // Mantem volume zerado antes de posicionar em 1:20 para nunca vazar o segundo 0:00
     limparFade();
+    audioDia2.muted = false;
     audioDia2.volume = 0;
 
     if (precisaSeek && audioDia2.readyState >= 1) {
@@ -297,41 +282,64 @@ function iniciarAbertura() {
     const promessaPlay = audioDia2.play();
     if (promessaPlay && typeof promessaPlay.then === 'function') {
       promessaPlay.then(function () {
-        atualizarVisualMusicaDia2(true, 'Tocando');
+        dia2AudioLiberado = true;
         if (audioDia2.readyState >= 1) {
-          aplicarInicioEm120EIniciarFade();
+          posicionarEm120EFazerFade();
         } else {
           audioDia2.addEventListener('loadedmetadata', function aoCarregar() {
             audioDia2.removeEventListener('loadedmetadata', aoCarregar);
             if (!audioDia2.paused) {
-              aplicarInicioEm120EIniciarFade();
+              posicionarEm120EFazerFade();
             }
           });
         }
       }).catch(function () {
-        atualizarVisualMusicaDia2(false, 'Toque para ouvir (1:20)');
-        registrarFallbackDeGesto();
+        registrarDesbloqueioAoTocar();
       });
     }
   }
 
+  // Destrava o elemento de audio silenciosamente no primeiro toque/clique em qualquer parte do site
+  // para que o autoplay funcione instantaneamente ao rolar ate o Dia 2
+  function liberarAudioAntecipado() {
+    if (!audioDia2 || dia2AudioLiberado) return;
+    desbloquearAudio();
+
+    if (dia2Visivel) {
+      tocarMusicaDia2(false);
+      return;
+    }
+
+    audioDia2.muted = true;
+    audioDia2.volume = 0;
+    const promessa = audioDia2.play();
+    if (promessa && typeof promessa.then === 'function') {
+      promessa.then(function () {
+        dia2AudioLiberado = true;
+        if (dia2Visivel || navegandoParaDia2) {
+          posicionarEm120EFazerFade();
+        } else {
+          audioDia2.pause();
+          audioDia2.muted = false;
+          if (audioDia2.readyState >= 1) {
+            try {
+              audioDia2.currentTime = DIA2_INICIO_SEGUNDOS;
+            } catch (e) { }
+          }
+        }
+      }).catch(function () {
+        audioDia2.muted = false;
+      });
+    }
+  }
+
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (evt) {
+    window.addEventListener(evt, liberarAudioAntecipado, { once: true, passive: true });
+  });
+
   if (audioDia2) {
     audioDia2.addEventListener('ended', function () {
       dia2JaIniciou = false;
-      atualizarVisualMusicaDia2(false, 'Ouvir novamente (1:20)');
-    });
-  }
-
-  if (btnMusicaDia2 && audioDia2) {
-    btnMusicaDia2.addEventListener('click', function () {
-      desbloquearAudio();
-      if (audioDia2.paused) {
-        dia2PausadoManualmente = false;
-        tocarMusicaDia2(false);
-      } else {
-        dia2PausadoManualmente = true;
-        pausarMusicaDia2(false);
-      }
     });
   }
 
@@ -340,15 +348,19 @@ function iniciarAbertura() {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           dia2Visivel = true;
-          if (!dia2PausadoManualmente && audioDia2.paused) {
+          navegandoParaDia2 = false;
+          if (navegandoTimer) clearTimeout(navegandoTimer);
+          if (audioDia2.paused) {
             tocarMusicaDia2(false);
           }
         } else {
           dia2Visivel = false;
-          pausarMusicaDia2(true);
+          if (!navegandoParaDia2) {
+            pausarMusicaDia2(true);
+          }
         }
       });
-    }, { threshold: 0.25 });
+    }, { threshold: 0.15 });
 
     obsDia2.observe(secaoDia2);
   }
@@ -359,9 +371,14 @@ function iniciarAbertura() {
     desbloquearAudio();
 
     if (targetId === 'diario-dia-2') {
-      dia2PausadoManualmente = false;
+      navegandoParaDia2 = true;
+      if (navegandoTimer) clearTimeout(navegandoTimer);
+      navegandoTimer = setTimeout(function () {
+        navegandoParaDia2 = false;
+      }, 1400);
       tocarMusicaDia2(!dia2JaIniciou);
     } else {
+      navegandoParaDia2 = false;
       pausarMusicaDia2(true);
     }
 
@@ -384,6 +401,7 @@ function iniciarAbertura() {
   if (btnContinuar && conteudo) {
     btnContinuar.addEventListener('click', function () {
       desbloquearAudio();
+      navegandoParaDia2 = false;
       pausarMusicaDia2(true);
       conteudo.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
